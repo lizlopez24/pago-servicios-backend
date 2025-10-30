@@ -1,0 +1,68 @@
+
+CREATE TABLE IF NOT EXISTS prueba.catalogo
+(
+    id integer NOT NULL GENERATED ALWAYS AS IDENTITY ( INCREMENT 1 START 1 MINVALUE 1 MAXVALUE 2147483647 CACHE 1 ),
+    codigo character varying COLLATE pg_catalog."default" NOT NULL,
+    nombre character varying COLLATE pg_catalog."default",
+    CONSTRAINT catalogo_pkey PRIMARY KEY (id)
+);
+
+CREATE TABLE IF NOT EXISTS prueba.cliente
+(
+    idcliente integer NOT NULL GENERATED ALWAYS AS IDENTITY ( INCREMENT 1 START 1 MINVALUE 1 MAXVALUE 2147483647 CACHE 1 ),
+    identificacion character varying COLLATE pg_catalog."default" NOT NULL,
+    nombre character varying COLLATE pg_catalog."default" NOT NULL,
+    CONSTRAINT cliente_pkey PRIMARY KEY (idcliente)
+);
+
+CREATE TABLE IF NOT EXISTS prueba.cuenta
+(
+    id integer NOT NULL GENERATED ALWAYS AS IDENTITY ( INCREMENT 1 START 1 MINVALUE 1 MAXVALUE 2147483647 CACHE 1 ),
+    numero character varying COLLATE pg_catalog."default" NOT NULL,
+    saldo double precision NOT NULL,
+    idcliente integer,
+    CONSTRAINT cuenta_pkey PRIMARY KEY (id)
+);
+
+CREATE TABLE IF NOT EXISTS prueba.pago
+(
+    idpago integer NOT NULL GENERATED ALWAYS AS IDENTITY ( INCREMENT 1 START 1 MINVALUE 1 MAXVALUE 2147483647 CACHE 1 ),
+    valor double precision NOT NULL,
+    fecha character varying COLLATE pg_catalog."default" NOT NULL,
+    fvencimiento character varying COLLATE pg_catalog."default",
+    contrato character varying COLLATE pg_catalog."default" NOT NULL,
+    descripcion character varying COLLATE pg_catalog."default",
+    idcuenta integer NOT NULL,
+    CONSTRAINT pago_pkey PRIMARY KEY (idpago)
+);
+
+ALTER TABLE IF EXISTS prueba.cuenta
+    ADD CONSTRAINT fk_cliente FOREIGN KEY (idcliente)
+    REFERENCES prueba.cliente (idcliente) MATCH SIMPLE
+    ON UPDATE NO ACTION
+    ON DELETE NO ACTION
+    NOT VALID;
+CREATE INDEX IF NOT EXISTS fki_fk_cliente
+    ON prueba.cuenta(idcliente);
+
+
+ALTER TABLE IF EXISTS prueba.pago
+    ADD CONSTRAINT fkcuenta FOREIGN KEY (idcuenta)
+    REFERENCES prueba.cuenta (id) MATCH SIMPLE
+    ON UPDATE NO ACTION
+    ON DELETE NO ACTION;
+
+END;
+
+INSERT INTO prueba.catalogo(
+	codigo, nombre)
+	VALUES ( 'SEVBAS', 'TELEFONO'),( 'SEVBAS', 'AGUA'),('SEVBAS', 'LUZ ELECTRICA');
+
+INSERT INTO prueba.cliente(
+	 identificacion, nombre)
+	VALUES ( '1728596421', 'JOSE DAVID BENAVIDES'),( '1856987412', 'MARIA VALLEJO');
+
+INSERT INTO prueba.cuenta(
+	 numero, saldo, idcliente)
+	VALUES ( 12589, 180, 1),( 35698, 35, 2);
+
